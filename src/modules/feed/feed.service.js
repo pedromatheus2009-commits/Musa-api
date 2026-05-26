@@ -19,6 +19,7 @@ async function list({ includeUnpublished = false, userId = null } = {}) {
     where: includeUnpublished ? {} : { publicado: true },
     select: postSelect,
     orderBy: { createdAt: 'desc' },
+    take: 100,
   })
 
   if (!userId) return posts
