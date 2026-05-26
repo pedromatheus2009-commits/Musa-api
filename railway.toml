@@ -2,7 +2,7 @@
 builder = "NIXPACKS"
 
 [deploy]
-startCommand = "npx prisma migrate deploy && node src/server.js"
+startCommand = "npx prisma migrate deploy && (node prisma/make-admin.js casamusa@musacasa.com.br || true) && node src/server.js"
 healthcheckPath = "/api/health"
 healthcheckTimeout = 30
 restartPolicyType = "ON_FAILURE"
