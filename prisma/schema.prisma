@@ -5,6 +5,41 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model JobLease {
+  name String @id
+  owner String
+  expiresAt DateTime @map("expires_at")
+  @@map("job_leases")
+}
+
+model RateLimitBucket {
+  key String @id
+  hits Int
+  resetAt DateTime @map("reset_at")
+  @@index([resetAt])
+  @@map("rate_limit_buckets")
+}
+
+model ReminderDispatch {
+  inscriptionId String @id @map("inscription_id")
+  status String
+  updatedAt DateTime @updatedAt @map("updated_at")
+  @@map("reminder_dispatches")
+}
+
+model TemplateDispatch {
+  id String @id @default(uuid())
+  dedupKey String @unique @map("dedup_key")
+  kind String
+  inscriptionId String @map("inscription_id")
+  status String @default("pending")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  @@index([status, createdAt])
+  @@map("template_dispatches")
 }
 
 model User {

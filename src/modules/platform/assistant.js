@@ -108,12 +108,10 @@ async function answer(config, history) {
     store: false,
     max_output_tokens: 900,
     instructions: `${SAFE_SYSTEM}\nOrientações da gestora: ${JSON.stringify(config)}\nAgenda consultada agora: ${JSON.stringify(events)}`,
-    input: history
-      .slice(-16)
-      .map((m) => ({
-        role: m.direction === 'out' ? 'assistant' : 'user',
-        content: m.text.slice(0, 6000),
-      })),
+    input: history.slice(-16).map((m) => ({
+      role: m.direction === 'out' ? 'assistant' : 'user',
+      content: m.text.slice(0, 6000),
+    })),
     text: {
       format: {
         type: 'json_schema',
@@ -164,7 +162,9 @@ async function transcribe(buffer, mime) {
   const extensions = {
     'audio/ogg': 'ogg',
     'audio/mpeg': 'mp3',
+    'audio/mp3': 'mp3',
     'audio/mp4': 'm4a',
+    'audio/x-m4a': 'm4a',
     'audio/webm': 'webm',
     'video/webm': 'webm',
     'audio/wav': 'wav',

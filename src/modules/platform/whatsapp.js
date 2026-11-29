@@ -1,3 +1,4 @@
+const { sqlTable } = require('../../config/sqlTable')
 const express = require('express')
 const prisma = require('../../config/database')
 const ai = require('./assistant')
@@ -222,7 +223,7 @@ router.post(
 )
 async function manualReply(id, text) {
   return prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM conversations WHERE id = ${id} FOR UPDATE`
+    await tx.$queryRaw`SELECT id FROM ${sqlTable('conversations')} WHERE id = ${id} FOR UPDATE`
     const conversation = await tx.conversation.findUnique({ where: { id } })
     if (!conversation) throw fail('Conversa não encontrada.', 404)
     if (!withinWindow(conversation.lastInboundAt))
@@ -249,7 +250,7 @@ async function manualReply(id, text) {
   })
 }
 let busy = false
-async function tick() {
+async function tick({ limit = 5, deadline = Infinity } = {}) {
   if (busy) return
   busy = true
   try {
@@ -274,9 +275,10 @@ async function tick() {
     const pending = await prisma.conversationMessage.findMany({
       where: { direction: 'in', status: 'pending' },
       orderBy: { createdAt: 'asc' },
-      take: 5,
+      take: limit,
     })
     for (const message of pending) {
+      if (Date.now() >= deadline) break
       const claim = await prisma.conversationMessage.updateMany({
         where: { id: message.id, status: 'pending' },
         data: { status: 'processing' },
@@ -332,8 +334,8 @@ async function tick() {
         })
         const result = await ai.answer(settings.active, history.reverse())
         await prisma.$transaction(async (tx) => {
-          await tx.$queryRaw`SELECT id FROM assistant_settings WHERE id = 'musa' FOR UPDATE`
-          await tx.$queryRaw`SELECT id FROM conversations WHERE id = ${convo.id} FOR UPDATE`
+          await tx.$queryRaw`SELECT id FROM ${sqlTable('assistant_settings')} WHERE id = 'musa' FOR UPDATE`
+          await tx.$queryRaw`SELECT id FROM ${sqlTable('conversations')} WHERE id = ${convo.id} FOR UPDATE`
           const current = await tx.conversation.findUnique({
             where: { id: convo.id },
           })
@@ -415,9 +417,10 @@ async function tick() {
     const queued = await prisma.conversationMessage.findMany({
       where: { direction: 'out', status: 'queued' },
       orderBy: { createdAt: 'asc' },
-      take: 5,
+      take: limit,
     })
     for (const m of queued) {
+      if (Date.now() >= deadline) break
       let audio
       try {
         if (m.kind === 'audio') {
@@ -425,7 +428,7 @@ async function tick() {
           audio = await ai.synthesize(m.text, s.active?.voice || 'coral')
         }
         const didClaim = await prisma.$transaction(async (tx) => {
-          await tx.$queryRaw`SELECT id FROM conversations WHERE id = ${m.conversationId} FOR UPDATE`
+          await tx.$queryRaw`SELECT id FROM ${sqlTable('conversations')} WHERE id = ${m.conversationId} FOR UPDATE`
           const c = await tx.conversation.findUnique({
             where: { id: m.conversationId },
           })

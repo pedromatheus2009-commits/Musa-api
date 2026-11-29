@@ -1,6 +1,7 @@
+const { sqlTable } = require('../../config/sqlTable')
 const express = require('express')
 const { z } = require('zod')
-const { rateLimit } = require('express-rate-limit')
+const { sharedRateLimit } = require('../../middleware/sharedRateLimit')
 const prisma = require('../../config/database')
 const { verifyJWT } = require('../../middleware/auth')
 const ai = require('./assistant')
@@ -57,7 +58,7 @@ async function optimistic(model, key, rev, data, tx = prisma) {
     )
   return tx[model].findUnique({ where: { id: key } })
 }
-const aiLimit = rateLimit({
+const aiLimit = sharedRateLimit('assistant-tests', {
   windowMs: 15 * 60 * 1000,
   limit: 20,
   standardHeaders: 'draft-7',
@@ -507,13 +508,11 @@ router.get(
 router.post(
   '/operations',
   wrap(async (req, res) =>
-    res
-      .status(201)
-      .json(
-        await prisma.operationItem.create({
-          data: { ...operationSchema.parse(req.body), createdBy: req.user.sub },
-        }),
-      ),
+    res.status(201).json(
+      await prisma.operationItem.create({
+        data: { ...operationSchema.parse(req.body), createdBy: req.user.sub },
+      }),
+    ),
   ),
 )
 router.put(
@@ -643,7 +642,7 @@ router.post(
     const itemId = id.parse(req.params.id)
     res.json(
       await prisma.$transaction(async (tx) => {
-        await tx.$queryRaw`SELECT id FROM stock_items WHERE id = ${itemId} FOR UPDATE`
+        await tx.$queryRaw`SELECT id FROM ${sqlTable('stock_items')} WHERE id = ${itemId} FOR UPDATE`
         const existing = await tx.stockMovement.findUnique({
           where: { id: data.id },
         })
@@ -709,13 +708,11 @@ router.post(
       .strict()
       .parse(req.body)
     try {
-      res
-        .status(201)
-        .json(
-          await prisma.socialPost.create({
-            data: { ...data, permalink: social.canonical(data.permalink) },
-          }),
-        )
+      res.status(201).json(
+        await prisma.socialPost.create({
+          data: { ...data, permalink: social.canonical(data.permalink) },
+        }),
+      )
     } catch (e) {
       if (e.code === 'P2002')
         throw fail('Esta publicação já está na plataforma.', 409)
@@ -758,7 +755,7 @@ router.post(
     res.status(201).json(
       await prisma.$transaction(async (tx) => {
         const key = id.parse(req.params.id)
-        await tx.$queryRaw`SELECT id FROM social_posts WHERE id=${key} FOR UPDATE`
+        await tx.$queryRaw`SELECT id FROM ${sqlTable('social_posts')} WHERE id=${key} FOR UPDATE`
         const post = await tx.socialPost.findUnique({ where: { id: key } })
         if (!post) throw fail('Publicação não encontrada.', 404)
         if (post.eventId)

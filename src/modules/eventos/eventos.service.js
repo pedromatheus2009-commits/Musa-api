@@ -1,5 +1,5 @@
+const { sqlTable } = require('../../config/sqlTable')
 const prisma = require('../../config/database')
-const whatsapp = require('../../services/whatsapp')
 
 const stripe = require('../../config/stripe')
 const CLIENT_URL = (process.env.CORS_ORIGIN || 'http://localhost:5173').split(
@@ -89,7 +89,7 @@ async function iniciarCheckout(eventoId, dados) {
 
   // Reserva a vaga de forma atômica: lock da linha do evento serializa concorrentes.
   const inscricao = await prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM eventos WHERE id = ${eventoId} FOR UPDATE`
+    await tx.$queryRaw`SELECT id FROM ${sqlTable('eventos')} WHERE id = ${eventoId} FOR UPDATE`
     evento = await tx.evento.findUnique({ where: { id: eventoId } })
     if (
       !evento ||
@@ -169,8 +169,8 @@ async function confirmarInscricaoPorSessao(session) {
   if (!existing) return
 
   let soldOut = false
-  const result = await prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM eventos WHERE id = ${existing.eventoId} FOR UPDATE`
+  await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM ${sqlTable('eventos')} WHERE id = ${existing.eventoId} FOR UPDATE`
     const current = await tx.inscricao.findUnique({
       where: { id: inscricaoId },
       include: { evento: true },
@@ -254,15 +254,31 @@ async function confirmarInscricaoPorSessao(session) {
       })
       soldOut = true
     }
-    return inscricao
+    await tx.templateDispatch.createMany({
+      data: [
+        {
+          dedupKey: `confirmation:${inscricao.id}`,
+          kind: 'confirmation',
+          inscriptionId: inscricao.id,
+        },
+        {
+          dedupKey: `admin-registration:${inscricao.id}`,
+          kind: 'admin-registration',
+          inscriptionId: inscricao.id,
+        },
+        ...(soldOut
+          ? [
+              {
+                dedupKey: `sold-out:${inscricao.eventoId}`,
+                kind: 'sold-out',
+                inscriptionId: inscricao.id,
+              },
+            ]
+          : []),
+      ],
+      skipDuplicates: true,
+    })
   })
-
-  if (!result) return
-
-  // Notificações não devem derrubar o webhook.
-  whatsapp.enviarConfirmacaoCompra(result, result.evento).catch(() => {})
-  whatsapp.notificarAdminNovaInscricao(result, result.evento).catch(() => {})
-  if (soldOut) whatsapp.notificarAdminLotado(result.evento).catch(() => {})
 }
 
 async function expirarSessao(session) {
@@ -296,7 +312,7 @@ function criar(adminId, dados) {
 
 async function atualizar(id, dados) {
   return prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM eventos WHERE id=${id} FOR UPDATE`
+    await tx.$queryRaw`SELECT id FROM ${sqlTable('eventos')} WHERE id=${id} FOR UPDATE`
     const current = await tx.evento.findUnique({ where: { id } })
     if (!current) throw err('Evento não encontrado', 404)
     if (
@@ -321,7 +337,7 @@ async function atualizar(id, dados) {
 
 async function remover(id) {
   return prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM eventos WHERE id=${id} FOR UPDATE`
+    await tx.$queryRaw`SELECT id FROM ${sqlTable('eventos')} WHERE id=${id} FOR UPDATE`
     if (!(await tx.evento.findUnique({ where: { id } })))
       throw err('Evento não encontrado', 404)
     if (await tx.inscricao.count({ where: { eventoId: id } }))
@@ -381,7 +397,7 @@ async function listarInscricoes(eventoId) {
 async function inscricaoManual(eventoId, dados) {
   const evento = await assertEvento(eventoId)
   return prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM eventos WHERE id = ${eventoId} FOR UPDATE`
+    await tx.$queryRaw`SELECT id FROM ${sqlTable('eventos')} WHERE id = ${eventoId} FOR UPDATE`
     const current = await tx.evento.findUnique({ where: { id: eventoId } })
     if (
       !['publicado', 'lotado'].includes(current.status) ||

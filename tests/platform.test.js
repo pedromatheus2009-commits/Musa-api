@@ -477,6 +477,16 @@ test(
           })
           assert.equal(entries.length, 1)
           assert.equal(entries[0].settledAmount, 0)
+          assert.deepEqual(
+            (
+              await db.templateDispatch.findMany({
+                where: { inscriptionId: ins.id },
+              })
+            )
+              .map((x) => x.kind)
+              .sort(),
+            ['admin-registration', 'confirmation', 'sold-out'],
+          )
           await assert.rejects(
             () => events.atualizar(event.id, { vagas: 0 }),
             (e) => e.status === 409,

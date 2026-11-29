@@ -36,7 +36,7 @@ const pushSchema = z
   .strict()
   .transform(({ endpoint, keys }) => ({ endpoint, keys }))
 let busy = false
-async function tick() {
+async function tick({ limit = 20, deadline = Infinity } = {}) {
   if (
     busy ||
     !process.env.VAPID_PUBLIC_KEY ||
@@ -62,11 +62,14 @@ async function tick() {
     const notices = await prisma.platformNotification.findMany({
       where: { pushedAt: null, attempts: { lt: 3 } },
       orderBy: { createdAt: 'asc' },
-      take: 20,
+      take: limit,
     })
     for (const n of notices) {
+      if (Date.now() >= deadline) break
       let failed = false
       for (const d of devices) {
+        // Leave the notice pending if the invocation is almost over.
+        if (Date.now() >= deadline) return
         try {
           await webpush.sendNotification(
             { endpoint: d.endpoint, keys: { p256dh: d.p256dh, auth: d.auth } },

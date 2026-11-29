@@ -5,3 +5,8 @@ node_modules/
 .env.production
 .env.development
 dist/
+backups/
+*.dump
+*.backup
+*-migration-report.json
+.vercel/

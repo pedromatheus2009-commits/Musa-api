@@ -1,5 +1,7 @@
 # Plataforma Casa Musa — implantação e limites
 
+> Destino atualizado: Vercel de Pedro + Supabase da Laís. Seguir [deployment/MIGRATION.md](deployment/MIGRATION.md) para preservação de dados, migração e bloqueios. O roteiro Railway abaixo descreve a infraestrutura anterior. Confirmações por template agora têm fila persistente; as novas rotinas de implantação prevalecem sobre os limites antigos abaixo.
+
 Esta entrega acrescenta a operação da casa à API existente. O frontend correspondente está no repositório musa-web, branch codex/musa-platform. Nenhuma credencial real foi adicionada e nenhum atendimento real foi ativado.
 
 ## Entregue no código
