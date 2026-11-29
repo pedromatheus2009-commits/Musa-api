@@ -20,10 +20,9 @@ async function enviarLembretes() {
   })
 
   for (const insc of inscricoes) {
-    await whatsapp.enviarLembrete(insc, insc.evento).catch((e) => console.error('[jobs] lembrete whatsapp:', e.message))
-    await prisma.inscricao.update({ where: { id: insc.id }, data: { lembreteEnviadoEm: new Date() } })
+    const sent = await whatsapp.enviarLembrete(insc, insc.evento).catch(() => false)
+    if (sent) await prisma.inscricao.update({ where: { id: insc.id }, data: { lembreteEnviadoEm: new Date() } })
   }
-  if (inscricoes.length) console.log(`[jobs] lembretes enviados: ${inscricoes.length}`)
 }
 
 // Libera vagas de holds vencidos (quem iniciou o pagamento e não concluiu).
@@ -36,6 +35,8 @@ async function expirarHolds() {
 }
 
 function start() {
+  cron.schedule('*/5 * * * * *', () => require('../modules/platform/whatsapp').tick().catch(() => console.error('[platform] Falha no processamento de conversas.')))
+  cron.schedule('*/15 * * * * *', () => require('../modules/platform/push').tick().catch(() => console.error('[platform] Falha no envio de notificações.')))
   cron.schedule('0 9 * * *', enviarLembretes, { timezone: TZ })
   cron.schedule('*/5 * * * *', expirarHolds, { timezone: TZ })
   console.log(`⏰ Jobs agendados (lembretes 09:00 ${TZ}, expiração de holds a cada 5min)`)

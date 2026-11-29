@@ -17,6 +17,8 @@ app.use(cors({ origin: corsOrigin, credentials: true }))
 
 // Payments (webhook precisa de raw body — deve vir antes do express.json())
 app.use('/api/payments', require('./modules/payments/payments.routes'))
+app.use('/api/whatsapp/webhook', require('./modules/platform/whatsapp').router)
+app.use('/api/platform', express.json({limit:'1mb'}), require('./modules/platform/platform.routes'))
 
 app.use(express.json())
 
