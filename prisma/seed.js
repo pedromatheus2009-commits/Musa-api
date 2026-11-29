@@ -1,3 +1,14 @@
+// This seed contains fictional people and public demo passwords. Never use it on
+// the hosted Musa database or to provision the real administrator.
+const seedTarget = new URL(process.env.DATABASE_URL || 'postgresql://invalid')
+if (
+  process.env.ALLOW_LOCAL_DEMO_SEED !== 'true' ||
+  process.env.NODE_ENV === 'production' ||
+  !['localhost', '127.0.0.1', '[::1]'].includes(seedTarget.hostname)
+) {
+  throw new Error('Demo seed disabled. Only an explicitly opted-in local database is allowed.')
+}
+
 const { PrismaClient } = require('@prisma/client')
 const bcrypt = require('bcryptjs')
 

@@ -2,6 +2,8 @@
 
 29/11/2026. Preparação em `codex/musa-platform`; produção ainda não migrada.
 
+Atualização: o usuário autorizou começar com uma base nova. A instalação efetivamente aplicada está em [FRESH_START.md](FRESH_START.md). Recuperar o banco histórico deixou de ser requisito; este documento permanece como referência para eventual importação e para o corte de infraestrutura.
+
 ## Arquitetura
 
 ```mermaid
