@@ -20,11 +20,18 @@ Validação local: bootstrap completo; `prisma migrate status` atualizado; segun
 
 ## Próxima etapa: API na Vercel
 
-1. Provisionar acesso dedicado de backend, limitado ao esquema `musa`, e acesso separado para migrações. Nenhum dos dois foi criado nesta instalação. Como as tabelas têm RLS sem políticas, um papel restrito precisará de políticas explícitas antes de funcionar. Não usar a chave pública do Supabase para acessar tabelas privadas.
+1. Acesso de runtime criado em 30/11/2026: `musa_runtime`, DML nas 33 tabelas da aplicação com políticas RLS explícitas; sem CREATE, sem acesso a auth/vault e sem leitura de `_prisma_migrations`. Senha aleatória armazenada no Supabase Vault. Conexão real via pool transacional validada. Acesso administrativo para migrações continua separado e não foi provisionado para a Vercel.
 2. Configurar DATABASE_URL (pool transacional), DIRECT_URL (sessão/direta), JWT_SECRET, Supabase Storage e domínio/CORS na API. Chaves somente no servidor; nenhum segredo no Git ou VITE_*.
-3. Validar a API em preview e criar a conta administrativa real. Não reutilizar o administrador nem as senhas públicas do seed.
+3. Criar a conta administrativa real depois da validação da API; e-mail da Laís solicitado. Não reutilizar o administrador nem as senhas públicas do seed. Vercel exige a primeira publicação do projeto novo como Production; Pedro autorizou em 30/11 publicar apenas a API no endereço separado, sem transferir o domínio do site.
 4. Configurar Meta, IA, Stripe e notificações; validar um fluxo controlado por integração. Robô e jobs continuam desligados até essa etapa. Aplicar Cron/Vault depois dos acessos; scheduler.sql começa inativo.
 5. Confirmar plano Vercel compatível com uso comercial e capacidade de upload contratada. O Free atual do Supabase aceita arquivos de até 50 MB; a regra existente para novos vídeos é 100 MB. Não prometer essa capacidade sem ajustar configuração ou plano.
 6. Publicar API/frontend, transferir domínio e testar no celular. Só então avaliar encerramento do Railway. Nenhum cancelamento, pagamento ou assinatura foi efetuado.
 
 Chamadas ao vivo, comandos administrativos via WhatsApp, publicação social automática, conciliação bancária e PDV permanecem fora do que já está pronto, conforme PLATFORM.md.
+
+## Observações de implantação
+
+- Projeto Vercel `musa-api`, na conta Pedro, Express e Node.js 22. O frontend existente continua no projeto `musa`.
+- Use `APP_TIME_ZONE=America/Sao_Paulo`: a Vercel reserva `TZ` e rejeita configurá-la. Lembretes e textos de eventos/WhatsApp usam o fuso de negócio explicitamente, independentemente do fuso do servidor.
+- `DATABASE_URL` utiliza o pool transacional (6543). `DIRECT_URL` configurada com o mesmo papel restrito no pool de sessão (5432) não concede privilégios para migrações; builds apenas geram o Prisma Client.
+- Validado localmente com o Supabase real: agenda vazia responde 200, áreas administrativas sem login respondem 401, jobs sem credencial respondem 401 e com credencial respondem 503 enquanto pausados. Nenhuma conta demonstrativa ou venda foi criada.

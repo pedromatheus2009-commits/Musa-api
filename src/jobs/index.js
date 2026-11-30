@@ -3,7 +3,7 @@ const prisma = require('../config/database')
 const whatsapp = require('../services/whatsapp')
 const { withLease } = require('./lease')
 
-const TZ = process.env.TZ || 'America/Sao_Paulo'
+const { TIME_ZONE: TZ } = require('../config/time')
 
 // Envia lembrete de WhatsApp para inscritos confirmados em eventos de amanhã.
 // Idempotente: só envia se lembreteEnviadoEm ainda é null.

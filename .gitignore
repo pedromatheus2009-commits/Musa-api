@@ -10,3 +10,5 @@ backups/
 *.backup
 *-migration-report.json
 .vercel/
+.env*
+!.env*.example

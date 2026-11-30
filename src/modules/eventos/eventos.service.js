@@ -1,5 +1,6 @@
 const { sqlTable } = require('../../config/sqlTable')
 const prisma = require('../../config/database')
+const { formatDateTime } = require('../../config/time')
 
 const stripe = require('../../config/stripe')
 const CLIENT_URL = (process.env.CORS_ORIGIN || 'http://localhost:5173').split(
@@ -128,7 +129,7 @@ async function iniciarCheckout(eventoId, dados) {
               unit_amount: evento.preco,
               product_data: {
                 name: evento.titulo,
-                description: `${evento.tipo} • ${new Date(evento.dataHora).toLocaleString('pt-BR')}`,
+                description: `${evento.tipo} • ${formatDateTime(evento.dataHora)}`,
               },
             },
           },

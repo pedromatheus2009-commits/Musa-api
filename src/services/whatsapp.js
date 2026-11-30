@@ -16,8 +16,9 @@ const TPL = {
 
 const configured = Boolean(TOKEN && PHONE_ID)
 
+const { formatDateTime } = require('../config/time')
 const fmtData = (d) =>
-  new Date(d).toLocaleString('pt-BR', {
+  formatDateTime(d, {
     dateStyle: 'short',
     timeStyle: 'short',
   })
