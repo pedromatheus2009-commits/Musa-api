@@ -228,7 +228,7 @@ test(
               isAdmin: true,
             },
           })
-          const token = jwt.sign({ sub: user.id }, process.env.JWT_SECRET)
+          const token = require('../src/modules/auth/session').signSession(user)
           const env = {
             DIRECT_UPLOADS_ENABLED: 'true',
             SUPABASE_URL: 'https://storage.example.invalid',

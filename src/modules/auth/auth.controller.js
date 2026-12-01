@@ -32,6 +32,7 @@ async function forgotPassword(req, res, next) {
     await authService.forgotPassword(req.body.email)
     res.json({ message: 'Se este email estiver cadastrado, você receberá um link em breve.' })
   } catch (err) {
+    if (err.code === 'MAIL_UNAVAILABLE') return res.status(503).json({ error: 'Recuperação por e-mail indisponível no momento. Se você já entrou, altere a senha em Minha conta.' })
     next(err)
   }
 }
@@ -45,4 +46,11 @@ async function resetPassword(req, res, next) {
   }
 }
 
-module.exports = { register, login, me, forgotPassword, resetPassword }
+async function changePassword(req, res, next) {
+  try {
+    await authService.changePassword(req.user.sub, req.body)
+    res.json({ message: 'Senha alterada. Entre novamente com a nova senha.' })
+  } catch (err) { next(err) }
+}
+
+module.exports = { register, login, me, forgotPassword, resetPassword, changePassword }

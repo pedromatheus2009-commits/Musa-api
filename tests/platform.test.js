@@ -1,7 +1,7 @@
 const { test, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 const crypto = require('node:crypto')
-const jwt = require('jsonwebtoken')
+const { signSession } = require('../src/modules/auth/session')
 const {
   configSchema,
   signatureValid,
@@ -141,10 +141,7 @@ test(
         isAdmin: false,
       },
     })
-    const token = jwt.sign(
-      { sub: user.id, isAdmin: true },
-      process.env.JWT_SECRET,
-    )
+    const token = signSession(user)
     const call = async (path, method = 'GET', body, auth = token) => {
       const res = await fetch(base + path, {
         method,
@@ -164,10 +161,7 @@ test(
             (await call('/platform/overview', 'GET', undefined, null)).status,
             401,
           )
-          const fake = jwt.sign(
-            { sub: ordinary.id, isAdmin: true },
-            process.env.JWT_SECRET,
-          )
+          const fake = signSession({ ...ordinary, isAdmin: true })
           assert.equal(
             (await call('/platform/overview', 'GET', undefined, fake)).status,
             403,
