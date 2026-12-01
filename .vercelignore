@@ -1,0 +1,8 @@
+.env*
+!.env.platform.example
+!.env.vercel.example
+tests/
+deployment/
+backups/
+*.dump
+*.backup

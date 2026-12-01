@@ -1,0 +1,70 @@
+[
+  {
+    "name": "20260417003102_init",
+    "checksum": "7e9c74376ef1d8c3965820ffbadaa7d374bc0e3eb1f5a27099dc157bcfdf2d82"
+  },
+  {
+    "name": "20260417144300_add_posts",
+    "checksum": "aa0cca9d2689de8d3655899957a6b419723b3a7231a70d97a55a32d27167fb41"
+  },
+  {
+    "name": "20260417150607_add_feed_admin",
+    "checksum": "50722c3ef7814152ed68d1f2a5c234f2bab58bc3e3de563eeb0cc91956e90ca6"
+  },
+  {
+    "name": "20260417151206_add_password_reset",
+    "checksum": "5cdb5a08adbae1e2f4bc9f550f9547eb4b1f2ff879d2accea3f4f92abf8264af"
+  },
+  {
+    "name": "20260417210000_add_subscription_fields",
+    "checksum": "7ad0179f8600492844d299c52ee163ba2e8b86b36848e7dacabfd10edffb5739"
+  },
+  {
+    "name": "20260418120000_add_aprovado",
+    "checksum": "af3365d062c0c14b7831eae260fdd137dcad88d6c5b5c284fe867ac6a2943bb0"
+  },
+  {
+    "name": "20260418140000_add_video_and_categories",
+    "checksum": "dcf3fbcf26013ab378a8f10efb5867b6f2b523062792d8c69ee365fdb1e74287"
+  },
+  {
+    "name": "20260418160000_add_partnerships",
+    "checksum": "dec3bba0b4f1ebaa60e55d8c7faec4ccc1b323aeddec9741713e5aaf6410798d"
+  },
+  {
+    "name": "20260419100000_add_post_destaque_review_medias",
+    "checksum": "d12dd36086b20a8ce7e4046dafd47a359d08868359ee05fc48c2449fe97ccfbd"
+  },
+  {
+    "name": "20260419110000_add_post_tipo",
+    "checksum": "2af1606ebebf5960d674a00668b4bf2d4324e842c5349c4f2925e69c110ad288"
+  },
+  {
+    "name": "20260420100000_add_profile_slug",
+    "checksum": "49b8ba5e604fde6c4ffd44b460d91d8df80a876af152dca431ce00fb85b0d3b1"
+  },
+  {
+    "name": "20260420110000_add_feed_social",
+    "checksum": "27e0c1e7cddae25f49853e6a8c1ef68cb86b02f044137a18f38b3555dddf0c35"
+  },
+  {
+    "name": "20260526205627_add_eventos_bau_performance",
+    "checksum": "ca359a48af042ca09286cc1a41edd4f32c80e01e6c45f8a5ee93c2f197317260"
+  },
+  {
+    "name": "202611290001_platform",
+    "checksum": "e2dda3a086b2b255bcce9d48d36cf0e6e89a1d5180f3ffa9694cc5e708b906b5"
+  },
+  {
+    "name": "202611290002_social",
+    "checksum": "6f5d963f41d412fc8c538920d6c02a33e20cc7ea5d0b9c9c4748d21c3ba8a8d4"
+  },
+  {
+    "name": "20261129171140_serverless_runtime",
+    "checksum": "2607100c0865234d7f4bed5baa00dde5f7fa1d4e40fbc5a7c931f616702b734a"
+  },
+  {
+    "name": "20261129171621_durable_payment_notifications",
+    "checksum": "e7e5812bb4adecf7556f48c72be0f53f46d48b721b1c539fd7eeb361033c6181"
+  }
+]

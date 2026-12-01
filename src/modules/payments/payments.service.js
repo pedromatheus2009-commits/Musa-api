@@ -1,7 +1,6 @@
-const Stripe = require('stripe')
 const prisma = require('../../config/database')
 const eventosService = require('../eventos/eventos.service')
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
+const stripe = require('../../config/stripe')
 
 const PRICE_ID = process.env.STRIPE_PRICE_ID
 const CLIENT_URL = process.env.FRONTEND_URL || process.env.CORS_ORIGIN || 'http://localhost:5173'
@@ -109,6 +108,7 @@ async function handleWebhook(rawBody, signature) {
   const sub = event.data.object
 
   switch (event.type) {
+    case 'checkout.session.async_payment_succeeded':
     case 'checkout.session.completed': {
       if (sub.mode === 'subscription') {
         const subscription = await stripe.subscriptions.retrieve(sub.subscription)
@@ -119,6 +119,7 @@ async function handleWebhook(rawBody, signature) {
       break
     }
 
+    case 'checkout.session.async_payment_failed':
     case 'checkout.session.expired': {
       if (sub.metadata?.inscricaoId) await eventosService.expirarSessao(sub)
       break

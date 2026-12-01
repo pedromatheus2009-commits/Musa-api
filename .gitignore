@@ -1,4 +1,14 @@
 node_modules/
 .env
 .env.local
+.env.*.local
+.env.production
+.env.development
 dist/
+backups/
+*.dump
+*.backup
+*-migration-report.json
+.vercel/
+.env*
+!.env*.example
